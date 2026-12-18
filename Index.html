@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Träningsapp – Idag</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #0f172a;
+      color: #f8fafc;
+      line-height: 1.4;
+    }
+    .app { max-width: 640px; margin: 0 auto; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: #334155;
+      color: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #38bdf8; color: #0f172a; }
+    .card {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid #334155;
+    }
+    button {
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: 0;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.secondary { background: #334155; color: #f8fafc; }
+    button:active { transform: scale(0.98); }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      margin-top: 4px;
+      margin-bottom: 12px;
+      font-size: 1rem;
+    }
+    label { font-size: 0.85rem; color: #94a3b8; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .between { justify-content: space-between; }
+    .muted { color: #94a3b8; font-size: 0.9rem; }
+    .hidden { display: none; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .kpi {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 1.05rem; font-weight: 700; color: #f8fafc; }
+    .kpi-lbl { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; }
+    .zone-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .zone-row { display: grid; grid-template-columns: 30px 1fr 48px; align-items: center; gap: 8px; font-size: 0.85rem; }
+    .zone-track { background: #0f172a; border-radius: 6px; height: 12px; overflow: hidden; }
+    .zone-fill { height: 100%; border-radius: 6px; }
+    .z1 { background: #94a3b8; }
+    .z2 { background: #38bdf8; }
+    .z3 { background: #22c55e; }
+    .z4 { background: #eab308; }
+    .z5 { background: #f97316; }
+    .z6 { background: #ef4444; }
+    .z7 { background: #a855f7; }
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      background: #0f172a;
+      color: #38bdf8;
+    }
+    .badge.ok { color: #4ade80; }
+    .badge.err { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="tabs">
+      <button type="button" class="tab-btn active" data-tab="idag">Idag</button>
+      <button type="button" class="tab-btn" data-tab="installningar">Inställningar</button>
+    </nav>
+
+    <section id="tab-idag">
+      <div class="card">
+        <div class="row between">
+          <h2 id="dayHeading" style="margin:0;">Idag</h2>
+          <div class="row">
+            <button type="button" class="secondary" data-action="prev-day">◀ Föregående</button>
+            <button type="button" class="secondary" data-action="go-today">Idag</button>
+            <button type="button" class="secondary" data-action="next-day">Nästa ▶</button>
+          </div>
+        </div>
+        <p class="muted" style="margin-bottom:0;">Valt datum: <strong id="selectedDateText">2026-12-18</strong></p>
+        <div id="sessionAnalysis"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0; margin-bottom:8px;">Imorgon – pass &amp; kolhydrater</h3>
+        <div id="tomorrowPlan"></div>
+      </div>
+    </section>
+
+    <section id="tab-installningar" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0;">Intervals.icu (lokal lagring)</h2>
+        <label for="intervalsAthleteId">Athlete ID</label>
+        <input id="intervalsAthleteId" type="text" placeholder="i214964" />
+
+        <label for="intervalsApiKey">API-nyckel (sparas automatiskt i webbläsaren)</label>
+        <input id="intervalsApiKey" type="password" placeholder="Klistra in ny API-nyckel" />
+
+        <label for="athleteWeight">Vikt (kg) – för kolhydratberäkning</label>
+        <input id="athleteWeight" type="number" step="0.5" min="40" max="150" placeholder="73" />
+
+        <div class="row">
+          <button type="button" data-action="save-api">Spara lokalt</button>
+          <button type="button" class="secondary" data-action="sync-intervals">Synka från Intervals.icu</button>
+        </div>
+        <p id="apiSaveStatus" class="muted" style="margin-top:12px; margin-bottom:0;"></p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var memoryStore = {};
+      function safeGet(key, fallback) {
+        try {
+          var val = window.localStorage.getItem(key);
+          if (val !== null && val !== undefined && val !== '') return val;
+        } catch (e) {}
+        return memoryStore[key] || fallback || '';
+      }
+      function safeSet(key, value) {
+        memoryStore[key] = value;
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {}
+      }
+
+      var KEY_API = 'intervals_api_key_v3';
+      var KEY_ATHLETE = 'intervals_athlete_id_v3';
+      var KEY_WEIGHT = 'intervals_weight_v3';
+      var KEY_SESSIONS = 'intervals_sessions_v3';
+      var todayISO = '2026-12-18';
+
+      var demoSessions = {
+        '2026-12-17': {
+          title: 'Distanspass Z2 (demo)',
+          avgW: 205, np: 214, load: 78, carbsG: 110,
+          zones: [18, 62, 12, 3, 0, 0, 0]
+        },
+        '2026-12-16': {
+          title: 'Tröskelintervaller (demo)',
+          avgW: 268, np: 292, load: 112, carbsG: 165,
+          zones: [12, 18, 10, 28, 12, 4, 1]
+        },
+        '2026-12-14': {
+          title: 'Återhämtningstur (demo)',
+          avgW: 165, np: 171, load: 42, carbsG: 65,
+          zones: [28, 22, 0, 0, 0, 0, 0]
+        }
+      };
+
+      var savedSessions = {};
+      try {
+        savedSessions = JSON.parse(safeGet(KEY_SESSIONS, '{}')) || {};
+      } catch (e) {}
+
+      var state = {
+        activeTab: 'idag',
+        selectedDate: todayISO,
+        athleteId: safeGet(KEY_ATHLETE, 'i214964'),
+        apiKey: safeGet(KEY_API, ''),
+        weightKg: Number(safeGet(KEY_WEIGHT, '73')) || 73,
+        sessions: Object.assign({}, demoSessions, savedSessions),
+        statusMsg: '',
+        statusType: ''
+      };
+
+      function shiftDate(iso, days) {
+        var parts = iso.split('-');
+        var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        d.setDate(d.getDate() + days);
+        return d.getFullYear() + '-' +
+          String(d.getMonth() + 1).padStart(2, '0') + '-' +
+          String(d.getDate()).padStart(2, '0');
+      }
+
+      function renderZonesHTML(zones) {
+        if (!zones || !zones.length) return '';
+        var total = 0;
+        for (var j = 0; j < zones.length; j++) total += (zones[j] || 0);
+        if (total <= 0) return '';
+        var html = '<div class="zone-list">';
+        for (var i = 0; i < 7; i++) {
+          var mins = zones[i] || 0;
+          var pct = Math.round((mins / total) * 100);
+          html +=
+            '<div class="zone-row">' +
+              '<span>Z' + (i + 1) + '</span>' +
+              '<div class="zone-track"><div class="zone-fill z' + (i + 1) + '" style="width:' + pct + '%;"></div></div>' +
+              '<span class="muted" style="text-align:right;">' + mins + ' m</span>' +
+            '</div>';
+        }
+        return html + '</div>';
+      }
+
+      function render() {
+        document.getElementById('tab-idag').classList.toggle('hidden', state.activeTab !== 'idag');
+        document.getElementById('tab-installningar').classList.toggle('hidden', state.activeTab !== 'installningar');
+
+        var tabButtons = document.querySelectorAll('[data-tab]');
+        for (var t = 0; t < tabButtons.length; t++) {
+          var isActive = tabButtons[t].getAttribute('data-tab') === state.activeTab;
+          tabButtons[t].classList.toggle('active', isActive);
+        }
+
+        var heading = document.getElementById('dayHeading');
+        heading.textContent = state.selectedDate === todayISO ? 'Idag' : state.selectedDate;
+        document.getElementById('selectedDateText').textContent = state.selectedDate;
+
+        var session = state.sessions[state.selectedDate];
+        var analysisEl = document.getElementById('sessionAnalysis');
+        if (session) {
+          analysisEl.innerHTML =
+            '<p style="margin:12px 0 4px;"><strong>' + session.title + '</strong></p>' +
+            '<div class="kpi-grid">' +
+              '<div class="kpi"><div class="kpi-val">' + session.avgW + ' W</div><div class="kpi-lbl">Snitt</div></div>' +
+              '<div class="kpi"><div class="kpi-val">' + session.np + ' W</div><div class="kpi-lbl">NP</div></div>' +
+              '<div class="kpi"><div class="kpi-val">' + session.load + '</div><div class="kpi-lbl">Load</div></div>' +
+              '<div class="kpi"><div class="kpi-val">' + session.carbsG + ' g</div><div class="kpi-lbl">CHO</div></div>' +
+            '</div>' +
+            renderZonesHTML(session.zones);
+        } else {
+          analysisEl.innerHTML =
+            '<p class="muted" style="margin:12px 0 0;">Inget pass loggat för ' + state.selectedDate +
+            '. Bläddra bakåt till <strong>2026-12-17</strong>, <strong>2026-12-16</strong> eller <strong>2026-12-14</strong> för demo-analys, eller synka från Intervals.icu.</p>';
+        }
+
+        var tomorrow = shiftDate(state.selectedDate, 1);
+        var eveningCarbs = Math.round(state.weightKg * 1.5);
+        var preMealCarbs = Math.round(state.weightKg * 1.5);
+        var topUpCarbs = Math.round(state.weightKg * 0.5);
+        document.getElementById('tomorrowPlan').innerHTML =
+          '<p style="margin:0 0 8px;"><strong>' + tomorrow + '</strong> – Baspass / kontroll</p>' +
+          '<p class="muted" style="margin:0;">' +
+            'Kvällen innan: ca <strong>' + eveningCarbs + ' g</strong> CHO · ' +
+            '2–3 h före: ca <strong>' + preMealCarbs + ' g</strong> CHO · ' +
+            '30–45 min före: ca <strong>' + topUpCarbs + ' g</strong> CHO ' +
+            '(beräknat på ' + state.weightKg + ' kg).' +
+          '</p>';
+
+        var statusEl = document.getElementById('apiSaveStatus');
+        if (state.statusMsg) {
+          statusEl.innerHTML = '<span class="badge ' + state.statusType + '">' + state.statusMsg + '</span>';
+        } else if (state.apiKey) {
+          statusEl.innerHTML = '<span class="badge ok">API-nyckel sparad lokalt (' + state.athleteId + ')</span>';
+        } else {
+          statusEl.textContent = 'Ingen API-nyckel sparad ännu.';
+        }
+      }
+
+      function loadInputs() {
+        var a = document.getElementById('intervalsAthleteId');
+        var k = document.getElementById('intervalsApiKey');
+        var w = document.getElementById('athleteWeight');
+        if (a) a.value = state.athleteId;
+        if (k && state.apiKey) k.value = state.apiKey;
+        if (w) w.value = String(state.weightKg);
+      }
+
+      function saveInputs(showMsg) {
+        var a = document.getElementById('intervalsAthleteId');
+        var k = document.getElementById('intervalsApiKey');
+        var w = document.getElementById('athleteWeight');
+        if (a && a.value.trim() !== '') {
+          state.athleteId = a.value.trim();
+          safeSet(KEY_ATHLETE, state.athleteId);
+        }
+        if (k && k.value.trim() !== '') {
+          state.apiKey = k.value.trim();
+          safeSet(KEY_API, state.apiKey);
+        }
+        if (w && Number(w.value) > 0) {
+          state.weightKg = Number(w.value);
+          safeSet(KEY_WEIGHT, String(state.weightKg));
+        }
+        if (showMsg) {
+          state.statusMsg = 'Sparat lokalt i webbläsaren.';
+          state.statusType = 'ok';
+        }
+        render();
+      }
+
+      function syncIntervals() {
+        saveInputs(false);
+        if (!state.apiKey) {
+          state.statusMsg = 'Klistra in din API-nyckel först.';
+          state.statusType = 'err';
+          render();
+          return;
+        }
+        var newest = todayISO;
+        var oldest = shiftDate(todayISO, -60);
+        var url = 'https://intervals.icu/api/v1/athlete/' +
+          encodeURIComponent(state.athleteId) +
+          '/activities?oldest=' + oldest + '&newest=' + newest;
+
+        state.statusMsg = 'Synkar pass från Intervals.icu...';
+        state.statusType = '';
+        render();
+
+        fetch(url, {
+          method: 'GET',
+          headers: {
+            'Authorization': 'Basic ' + btoa('API_KEY:' + state.apiKey),
+            'Accept': 'application/json'
+          }
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (activities) {
+            var count = 0;
+            for (var i = 0; i < activities.length; i++) {
+              var act = activities[i];
+              if (!act.start_date_local) continue;
+              var dateISO = act.start_date_local.slice(0, 10);
+              state.sessions[dateISO] = {
+                title: act.name || act.type || 'Träningspass',
+                avgW: act.average_watts || 0,
+                np: act.icu_weighted_avg_watts || act.average_watts || 0,
+                load: act.icu_training_load || 0,
+                carbsG: Math.round(((act.moving_time || 0) / 3600) * 60),
+                zones: Array.isArray(act.icu_power_zone_times)
+                  ? act.icu_power_zone_times.slice(0, 7).map(function (s) { return Math.round(s / 60); })
+                  : []
+              };
+              count++;
+            }
+            safeSet(KEY_SESSIONS, JSON.stringify(state.sessions));
+            state.statusMsg = 'Synk klar! ' + count + ' pass hämtade.';
+            state.statusType = 'ok';
+            render();
+          })
+          .catch(function (err) {
+            state.statusMsg = 'Synk misslyckades (' + err.message + ').';
+            state.statusType = 'err';
+            render();
+          });
+      }
+
+      document.addEventListener('click', function (e) {
+        var tabBtn = e.target.closest('[data-tab]');
+        if (tabBtn) {
+          state.activeTab = tabBtn.getAttribute('data-tab');
+          render();
+          return;
+        }
+        var btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        var action = btn.getAttribute('data-action');
+        if (action === 'prev-day') {
+          state.selectedDate = shiftDate(state.selectedDate, -1);
+          render();
+        } else if (action === 'next-day') {
+          state.selectedDate = shiftDate(state.selectedDate, 1);
+          render();
+        } else if (action === 'go-today') {
+          state.selectedDate = todayISO;
+          render();
+        } else if (action === 'save-api') {
+          saveInputs(true);
+        } else if (action === 'sync-intervals') {
+          syncIntervals();
+        }
+      });
+
+      document.addEventListener('input', function (e) {
+        if (
+          e.target.id === 'intervalsApiKey' ||
+          e.target.id === 'intervalsAthleteId' ||
+          e.target.id === 'athleteWeight'
+        ) {
+          saveInputs(false);
+        }
+      });
+
+      loadInputs();
+      render();
+    })();
+  </script>
+</body>
+</html>
