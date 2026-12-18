@@ -5,80 +5,137 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Träningsapp – Idag</title>
   <style>
+    :root {
+      --bg: #070b14;
+      --bg-grad: radial-gradient(circle at top, #132238 0%, #070b14 62%);
+      --surface: rgba(20, 30, 48, 0.88);
+      --surface-2: rgba(9, 15, 28, 0.85);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --ok: #4ade80;
+      --err: #f87171;
+    }
     * { box-sizing: border-box; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       margin: 0;
-      padding: 16px;
-      background: #0f172a;
-      color: #f8fafc;
-      line-height: 1.4;
+      padding: 18px 14px 36px;
+      background: var(--bg-grad);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
     }
-    .app { max-width: 640px; margin: 0 auto; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .app { max-width: 620px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); margin: 2px 0 0; }
+    .tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
     .tab-btn {
-      padding: 10px 16px;
+      padding: 9px 16px;
       border-radius: 10px;
       border: 0;
-      background: #334155;
-      color: #f8fafc;
+      background: transparent;
+      color: var(--muted);
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .tab-btn.active { background: #38bdf8; color: #0f172a; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101c;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+    }
     .card {
-      background: #1e293b;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
-      border: 1px solid #334155;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
     button {
-      padding: 9px 13px;
-      border-radius: 8px;
+      padding: 10px 14px;
+      border-radius: 11px;
       border: 0;
-      background: #38bdf8;
-      color: #0f172a;
-      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101c;
+      font-weight: 700;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
-    button.secondary { background: #334155; color: #f8fafc; }
+    button.secondary {
+      background: rgba(51, 65, 85, 0.65);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
     button:active { transform: scale(0.98); }
     input {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      margin-top: 4px;
-      margin-bottom: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      margin-top: 5px;
+      margin-bottom: 13px;
       font-size: 1rem;
     }
-    label { font-size: 0.85rem; color: #94a3b8; }
+    label { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .between { justify-content: space-between; }
-    .muted { color: #94a3b8; font-size: 0.9rem; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
     .hidden { display: none; }
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin: 12px 0;
+      margin: 14px 0;
     }
     .kpi {
-      background: #0f172a;
-      border-radius: 8px;
-      padding: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
       text-align: center;
     }
-    .kpi-val { font-size: 1.05rem; font-weight: 700; color: #f8fafc; }
-    .kpi-lbl { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; }
-    .zone-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
-    .zone-row { display: grid; grid-template-columns: 30px 1fr 48px; align-items: center; gap: 8px; font-size: 0.85rem; }
-    .zone-track { background: #0f172a; border-radius: 6px; height: 12px; overflow: hidden; }
-    .zone-fill { height: 100%; border-radius: 6px; }
+    .kpi-val { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .kpi-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+    .zone-list { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+    .zone-row { display: grid; grid-template-columns: 30px 1fr 48px; align-items: center; gap: 8px; font-size: 0.84rem; }
+    .zone-track { background: var(--surface-2); border-radius: 999px; height: 10px; overflow: hidden; }
+    .zone-fill { height: 100%; border-radius: 999px; }
     .z1 { background: #94a3b8; }
     .z2 { background: #38bdf8; }
     .z3 { background: #22c55e; }
@@ -86,20 +143,45 @@
     .z5 { background: #f97316; }
     .z6 { background: #ef4444; }
     .z7 { background: #a855f7; }
+    .cho-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cho-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .cho-box strong { display: block; font-size: 1rem; color: #7dd3fc; }
+    .cho-box span { font-size: 0.76rem; color: var(--muted); }
     .badge {
       display: inline-block;
-      padding: 4px 8px;
-      border-radius: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
       font-size: 0.8rem;
-      background: #0f172a;
-      color: #38bdf8;
+      background: var(--surface-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
     }
-    .badge.ok { color: #4ade80; }
-    .badge.err { color: #f87171; }
+    .badge.ok { color: var(--ok); }
+    .badge.err { color: var(--err); }
+    @media (max-width: 480px) {
+      .kpi-grid, .cho-strip { grid-template-columns: repeat(2, 1fr); }
+    }
   </style>
 </head>
 <body>
   <div class="app">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">Endurance Hub</h1>
+        <p class="brand-sub">Passanalys, zoner &amp; kolhydrater</p>
+      </div>
+    </header>
+
     <nav class="tabs">
       <button type="button" class="tab-btn active" data-tab="idag">Idag</button>
       <button type="button" class="tab-btn" data-tab="installningar">Inställningar</button>
@@ -108,38 +190,38 @@
     <section id="tab-idag">
       <div class="card">
         <div class="row between">
-          <h2 id="dayHeading" style="margin:0;">Idag</h2>
+          <h2 id="dayHeading" style="margin:0; font-size:1.3rem;">Idag</h2>
           <div class="row">
-            <button type="button" class="secondary" data-action="prev-day">◀ Föregående</button>
+            <button type="button" class="secondary" data-action="prev-day">◀</button>
             <button type="button" class="secondary" data-action="go-today">Idag</button>
-            <button type="button" class="secondary" data-action="next-day">Nästa ▶</button>
+            <button type="button" class="secondary" data-action="next-day">▶</button>
           </div>
         </div>
-        <p class="muted" style="margin-bottom:0;">Valt datum: <strong id="selectedDateText">2026-12-18</strong></p>
+        <div class="date-pill">Valt datum: <span id="selectedDateText">2026-12-19</span></div>
         <div id="sessionAnalysis"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0; margin-bottom:8px;">Imorgon – pass &amp; kolhydrater</h3>
+        <h3 style="margin:0 0 4px; font-size:1.05rem;">Imorgon – pass &amp; kolhydrater</h3>
         <div id="tomorrowPlan"></div>
       </div>
     </section>
 
     <section id="tab-installningar" class="hidden">
       <div class="card">
-        <h2 style="margin-top:0;">Intervals.icu (lokal lagring)</h2>
+        <h2 style="margin:0 0 12px; font-size:1.2rem;">Intervals.icu</h2>
         <label for="intervalsAthleteId">Athlete ID</label>
         <input id="intervalsAthleteId" type="text" placeholder="i214964" />
 
-        <label for="intervalsApiKey">API-nyckel (sparas automatiskt i webbläsaren)</label>
+        <label for="intervalsApiKey">API-nyckel (sparas lokalt i webbläsaren)</label>
         <input id="intervalsApiKey" type="password" placeholder="Klistra in ny API-nyckel" />
 
-        <label for="athleteWeight">Vikt (kg) – för kolhydratberäkning</label>
+        <label for="athleteWeight">Vikt (kg)</label>
         <input id="athleteWeight" type="number" step="0.5" min="40" max="150" placeholder="73" />
 
         <div class="row">
           <button type="button" data-action="save-api">Spara lokalt</button>
-          <button type="button" class="secondary" data-action="sync-intervals">Synka från Intervals.icu</button>
+          <button type="button" class="secondary" data-action="sync-intervals">Synka nu</button>
         </div>
         <p id="apiSaveStatus" class="muted" style="margin-top:12px; margin-bottom:0;"></p>
       </div>
@@ -158,39 +240,23 @@
       }
       function safeSet(key, value) {
         memoryStore[key] = value;
-        try {
-          window.localStorage.setItem(key, value);
-        } catch (e) {}
+        try { window.localStorage.setItem(key, value); } catch (e) {}
       }
 
       var KEY_API = 'intervals_api_key_v3';
       var KEY_ATHLETE = 'intervals_athlete_id_v3';
       var KEY_WEIGHT = 'intervals_weight_v3';
       var KEY_SESSIONS = 'intervals_sessions_v3';
-      var todayISO = '2026-12-18';
+      var todayISO = '2026-12-19';
 
       var demoSessions = {
-        '2026-12-17': {
-          title: 'Distanspass Z2 (demo)',
-          avgW: 205, np: 214, load: 78, carbsG: 110,
-          zones: [18, 62, 12, 3, 0, 0, 0]
-        },
-        '2026-12-16': {
-          title: 'Tröskelintervaller (demo)',
-          avgW: 268, np: 292, load: 112, carbsG: 165,
-          zones: [12, 18, 10, 28, 12, 4, 1]
-        },
-        '2026-12-14': {
-          title: 'Återhämtningstur (demo)',
-          avgW: 165, np: 171, load: 42, carbsG: 65,
-          zones: [28, 22, 0, 0, 0, 0, 0]
-        }
+        '2026-12-17': { title: 'Distanspass Z2 (demo)', avgW: 205, np: 214, load: 78, carbsG: 110, zones: [18, 62, 12, 3, 0, 0, 0] },
+        '2026-12-16': { title: 'Tröskelintervaller (demo)', avgW: 268, np: 292, load: 112, carbsG: 165, zones: [12, 18, 10, 28, 12, 4, 1] },
+        '2026-12-14': { title: 'Återhämtningstur (demo)', avgW: 165, np: 171, load: 42, carbsG: 65, zones: [28, 22, 0, 0, 0, 0, 0] }
       };
 
       var savedSessions = {};
-      try {
-        savedSessions = JSON.parse(safeGet(KEY_SESSIONS, '{}')) || {};
-      } catch (e) {}
+      try { savedSessions = JSON.parse(safeGet(KEY_SESSIONS, '{}')) || {}; } catch (e) {}
 
       var state = {
         activeTab: 'idag',
@@ -214,8 +280,7 @@
 
       function renderZonesHTML(zones) {
         if (!zones || !zones.length) return '';
-        var total = 0;
-        for (var j = 0; j < zones.length; j++) total += (zones[j] || 0);
+        var total = zones.reduce(function (s, v) { return s + (v || 0); }, 0);
         if (total <= 0) return '';
         var html = '<div class="zone-list">';
         for (var i = 0; i < 7; i++) {
@@ -235,21 +300,18 @@
         document.getElementById('tab-idag').classList.toggle('hidden', state.activeTab !== 'idag');
         document.getElementById('tab-installningar').classList.toggle('hidden', state.activeTab !== 'installningar');
 
-        var tabButtons = document.querySelectorAll('[data-tab]');
-        for (var t = 0; t < tabButtons.length; t++) {
-          var isActive = tabButtons[t].getAttribute('data-tab') === state.activeTab;
-          tabButtons[t].classList.toggle('active', isActive);
-        }
+        document.querySelectorAll('[data-tab]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === state.activeTab);
+        });
 
-        var heading = document.getElementById('dayHeading');
-        heading.textContent = state.selectedDate === todayISO ? 'Idag' : state.selectedDate;
+        document.getElementById('dayHeading').textContent = state.selectedDate === todayISO ? 'Idag' : state.selectedDate;
         document.getElementById('selectedDateText').textContent = state.selectedDate;
 
         var session = state.sessions[state.selectedDate];
         var analysisEl = document.getElementById('sessionAnalysis');
         if (session) {
           analysisEl.innerHTML =
-            '<p style="margin:12px 0 4px;"><strong>' + session.title + '</strong></p>' +
+            '<p style="margin:14px 0 6px;"><strong>' + session.title + '</strong></p>' +
             '<div class="kpi-grid">' +
               '<div class="kpi"><div class="kpi-val">' + session.avgW + ' W</div><div class="kpi-lbl">Snitt</div></div>' +
               '<div class="kpi"><div class="kpi-val">' + session.np + ' W</div><div class="kpi-lbl">NP</div></div>' +
@@ -259,22 +321,21 @@
             renderZonesHTML(session.zones);
         } else {
           analysisEl.innerHTML =
-            '<p class="muted" style="margin:12px 0 0;">Inget pass loggat för ' + state.selectedDate +
-            '. Bläddra bakåt till <strong>2026-12-17</strong>, <strong>2026-12-16</strong> eller <strong>2026-12-14</strong> för demo-analys, eller synka från Intervals.icu.</p>';
+            '<p class="muted" style="margin:14px 0 0;">Inget pass loggat för ' + state.selectedDate +
+            '. Testa <strong>2026-12-17</strong>, <strong>2026-12-16</strong> eller <strong>2026-12-14</strong> för demo-analys, eller synka från Intervals.icu.</p>';
         }
 
         var tomorrow = shiftDate(state.selectedDate, 1);
-        var eveningCarbs = Math.round(state.weightKg * 1.5);
-        var preMealCarbs = Math.round(state.weightKg * 1.5);
-        var topUpCarbs = Math.round(state.weightKg * 0.5);
+        var evening = Math.round(state.weightKg * 1.5);
+        var preMeal = Math.round(state.weightKg * 1.5);
+        var topUp = Math.round(state.weightKg * 0.5);
         document.getElementById('tomorrowPlan').innerHTML =
-          '<p style="margin:0 0 8px;"><strong>' + tomorrow + '</strong> – Baspass / kontroll</p>' +
-          '<p class="muted" style="margin:0;">' +
-            'Kvällen innan: ca <strong>' + eveningCarbs + ' g</strong> CHO · ' +
-            '2–3 h före: ca <strong>' + preMealCarbs + ' g</strong> CHO · ' +
-            '30–45 min före: ca <strong>' + topUpCarbs + ' g</strong> CHO ' +
-            '(beräknat på ' + state.weightKg + ' kg).' +
-          '</p>';
+          '<p class="muted" style="margin:4px 0 0;">' + tomorrow + ' – Baspass / kontroll (' + state.weightKg + ' kg)</p>' +
+          '<div class="cho-strip">' +
+            '<div class="cho-box"><strong>' + evening + ' g</strong><span>Kvällen innan</span></div>' +
+            '<div class="cho-box"><strong>' + preMeal + ' g</strong><span>2–3 h före</span></div>' +
+            '<div class="cho-box"><strong>' + topUp + ' g</strong><span>30–45 min före</span></div>' +
+          '</div>';
 
         var statusEl = document.getElementById('apiSaveStatus');
         if (state.statusMsg) {
@@ -299,123 +360,42 @@
         var a = document.getElementById('intervalsAthleteId');
         var k = document.getElementById('intervalsApiKey');
         var w = document.getElementById('athleteWeight');
-        if (a && a.value.trim() !== '') {
-          state.athleteId = a.value.trim();
-          safeSet(KEY_ATHLETE, state.athleteId);
-        }
-        if (k && k.value.trim() !== '') {
-          state.apiKey = k.value.trim();
-          safeSet(KEY_API, state.apiKey);
-        }
-        if (w && Number(w.value) > 0) {
-          state.weightKg = Number(w.value);
-          safeSet(KEY_WEIGHT, String(state.weightKg));
-        }
-        if (showMsg) {
-          state.statusMsg = 'Sparat lokalt i webbläsaren.';
-          state.statusType = 'ok';
-        }
+        if (a && a.value.trim() !== '') { state.athleteId = a.value.trim(); safeSet(KEY_ATHLETE, state.athleteId); }
+        if (k && k.value.trim() !== '') { state.apiKey = k.value.trim(); safeSet(KEY_API, state.apiKey); }
+        if (w && Number(w.value) > 0) { state.weightKg = Number(w.value); safeSet(KEY_WEIGHT, String(state.weightKg)); }
+        if (showMsg) { state.statusMsg = 'Sparat lokalt i webbläsaren.'; state.statusType = 'ok'; }
         render();
       }
 
       function syncIntervals() {
         saveInputs(false);
-        if (!state.apiKey) {
-          state.statusMsg = 'Klistra in din API-nyckel först.';
-          state.statusType = 'err';
-          render();
-          return;
-        }
-        var newest = todayISO;
-        var oldest = shiftDate(todayISO, -60);
-        var url = 'https://intervals.icu/api/v1/athlete/' +
-          encodeURIComponent(state.athleteId) +
-          '/activities?oldest=' + oldest + '&newest=' + newest;
-
-        state.statusMsg = 'Synkar pass från Intervals.icu...';
-        state.statusType = '';
-        render();
-
-        fetch(url, {
-          method: 'GET',
-          headers: {
-            'Authorization': 'Basic ' + btoa('API_KEY:' + state.apiKey),
-            'Accept': 'application/json'
-          }
-        })
-          .then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-          })
+        if (!state.apiKey) { state.statusMsg = 'Klistra in din API-nyckel först.'; state.statusType = 'err'; render(); return; }
+        var url = 'https://intervals.icu/api/v1/athlete/' + encodeURIComponent(state.athleteId) +
+          '/activities?oldest=' + shiftDate(todayISO, -60) + '&newest=' + todayISO;
+        state.statusMsg = 'Synkar pass...'; state.statusType = ''; render();
+        fetch(url, { headers: { 'Authorization': 'Basic ' + btoa('API_KEY:' + state.apiKey), 'Accept': 'application/json' } })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function (activities) {
             var count = 0;
-            for (var i = 0; i < activities.length; i++) {
-              var act = activities[i];
-              if (!act.start_date_local) continue;
-              var dateISO = act.start_date_local.slice(0, 10);
-              state.sessions[dateISO] = {
+            activities.forEach(function (act) {
+              if (!act.start_date_local) return;
+              state.sessions[act.start_date_local.slice(0, 10)] = {
                 title: act.name || act.type || 'Träningspass',
                 avgW: act.average_watts || 0,
                 np: act.icu_weighted_avg_watts || act.average_watts || 0,
                 load: act.icu_training_load || 0,
                 carbsG: Math.round(((act.moving_time || 0) / 3600) * 60),
                 zones: Array.isArray(act.icu_power_zone_times)
-                  ? act.icu_power_zone_times.slice(0, 7).map(function (s) { return Math.round(s / 60); })
-                  : []
+                  ? act.icu_power_zone_times.slice(0, 7).map(function (s) { return Math.round(s / 60); }) : []
               };
               count++;
-            }
+            });
             safeSet(KEY_SESSIONS, JSON.stringify(state.sessions));
-            state.statusMsg = 'Synk klar! ' + count + ' pass hämtade.';
-            state.statusType = 'ok';
-            render();
+            state.statusMsg = 'Synk klar! ' + count + ' pass hämtade.'; state.statusType = 'ok'; render();
           })
-          .catch(function (err) {
-            state.statusMsg = 'Synk misslyckades (' + err.message + ').';
-            state.statusType = 'err';
-            render();
-          });
+          .catch(function (err) { state.statusMsg = 'Synk misslyckades (' + err.message + ').'; state.statusType = 'err'; render(); });
       }
 
       document.addEventListener('click', function (e) {
         var tabBtn = e.target.closest('[data-tab]');
-        if (tabBtn) {
-          state.activeTab = tabBtn.getAttribute('data-tab');
-          render();
-          return;
-        }
-        var btn = e.target.closest('[data-action]');
-        if (!btn) return;
-        var action = btn.getAttribute('data-action');
-        if (action === 'prev-day') {
-          state.selectedDate = shiftDate(state.selectedDate, -1);
-          render();
-        } else if (action === 'next-day') {
-          state.selectedDate = shiftDate(state.selectedDate, 1);
-          render();
-        } else if (action === 'go-today') {
-          state.selectedDate = todayISO;
-          render();
-        } else if (action === 'save-api') {
-          saveInputs(true);
-        } else if (action === 'sync-intervals') {
-          syncIntervals();
-        }
-      });
-
-      document.addEventListener('input', function (e) {
-        if (
-          e.target.id === 'intervalsApiKey' ||
-          e.target.id === 'intervalsAthleteId' ||
-          e.target.id === 'athleteWeight'
-        ) {
-          saveInputs(false);
-        }
-      });
-
-      loadInputs();
-      render();
-    })();
-  </script>
-</body>
-</html>
+        if (tabBtn) { state.activeTab
